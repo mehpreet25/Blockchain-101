@@ -1,40 +1,30 @@
+
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.27;
 
-import "../exerciseTemplate.sol";
 import "./IEx14Solution.sol";
 
-/*
-Exercise 14: Completing all the workshop in a single transaction!
-In this exercise you should:
-- Implement a contract that complies with interface IEx14Solution
-- Call the appropriate function here to trigger collecting points
+interface IEx01 {
+    function ping() external;
+}
 
-Note: this contract only check if at least one of the exercises was validated
-*/
+interface IEx14 {
+    function askForPoints() external;
+}
 
-contract Ex14 is ExerciseTemplate {
-    constructor(ERC20TD _TDERC20) ExerciseTemplate(_TDERC20) {}
+contract MyEx14Solution is IEx14Solution {
 
-    function askForPoints() public {
-        // Checking that solution has no token yet
-        uint256 initialBalance = TDERC20.balanceOf(msg.sender);
-        require(initialBalance == 0, "Solution should start with 0 points");
+    IEx01 public constant ex01 =
+        IEx01(0x9DC488038175076Ab6A645682A9148D63D5841d4);
 
-        // Calling the solution so that it solves the workshop
-        IEx14Solution callerSolution = IEx14Solution(msg.sender);
-        callerSolution.completeWorkshop();
+    IEx14 public constant ex14 =
+        IEx14(0x6Df72d38CC7D5A181aa2A026e89d8D95a8576619);
 
-        // Checking that at least 1 exercise was validated
-        uint256 finalBalance = TDERC20.balanceOf(msg.sender);
-        uint256 decimals = TDERC20.decimals();
-        require(
-            finalBalance >= 10 ** decimals * 2,
-            "Solution should end with at least than 2 points"
-        );
+    function completeWorkshop() external override {
+        ex01.ping();
+    }
 
-        // Validating exercise
-        creditStudent(2, msg.sender);
-        validateExercise(msg.sender);
+    function claimExercise14() external {
+        ex14.askForPoints();
     }
 }
